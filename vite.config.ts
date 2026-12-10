@@ -30,6 +30,12 @@ export default defineConfig(({ mode }) => {
                 test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
                 priority: 20,
               },
+              {
+                // Recharts and its dependencies load with the lazy chart section.
+                name: 'charts',
+                test: /node_modules[\\/](recharts|d3-[a-z]+|victory-vendor|internmap|@reduxjs|react-redux|redux|redux-thunk|immer|reselect|es-toolkit|decimal\.js-light|eventemitter3|tiny-invariant)[\\/]/,
+                priority: 15,
+              },
               { name: 'vendor', test: /node_modules[\\/]/, priority: 10 },
             ],
           },

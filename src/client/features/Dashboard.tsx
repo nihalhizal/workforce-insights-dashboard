@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import type { InsightsResponse, MetaResponse } from '@shared/api.ts';
 import { monthCount, type Period } from '@shared/months.ts';
 import { EMPTY_QUERY, type InsightQuery } from '@shared/query.ts';
@@ -9,6 +10,23 @@ import { StatusPanel } from '../components/StatusPanel.tsx';
 import { useDashboardQuery } from '../filters/useDashboardQuery.ts';
 import { formatMonthEnd, formatPeriod } from '../lib/format.ts';
 import { KPI_DEFINITIONS } from './kpis.ts';
+
+// The chart library is the largest dependency; the KPIs should not wait for it.
+const Charts = lazy(() => import('./Charts.tsx').then((m) => ({ default: m.Charts })));
+
+function ChartsSkeleton() {
+  return (
+    <div role="status" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <span className="sr-only">Loading charts…</span>
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className="h-72 animate-pulse rounded-lg border border-slate-200 bg-white motion-reduce:animate-none"
+        />
+      ))}
+    </div>
+  );
+}
 
 function comparisonLabel(period: Period): string {
   const months = monthCount(period.from, period.to);
@@ -201,32 +219,36 @@ function Results({ meta, query, data, error, isPlaceholder, onRetry, onReset }: 
   }
 
   return (
-    <section
-      aria-labelledby="kpi-heading"
+    <div
       aria-busy={isPlaceholder}
-      className={isPlaceholder ? 'opacity-60 transition-opacity' : 'transition-opacity'}
+      className={`flex flex-col gap-6 transition-opacity ${isPlaceholder ? 'opacity-60' : ''}`}
     >
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 id="kpi-heading" className="text-lg font-semibold">
-          Key indicators
-        </h2>
-        <p className="text-sm text-slate-600">
-          Headcount on {formatMonthEnd(data.period.to)}
-          {data.previousPeriod && <> · compared with {formatPeriod(data.previousPeriod)}</>}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {KPI_DEFINITIONS.map((definition) => (
-          <KpiCard
-            key={definition.id}
-            definition={definition}
-            current={current}
-            previous={data.kpis.previous}
-            comparisonLabel={comparisonLabel(data.period)}
-            minGroupSize={meta.minGroupSize}
-          />
-        ))}
-      </div>
-    </section>
+      <section aria-labelledby="kpi-heading">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+          <h2 id="kpi-heading" className="text-lg font-semibold">
+            Key indicators
+          </h2>
+          <p className="text-sm text-slate-600">
+            Headcount on {formatMonthEnd(data.period.to)}
+            {data.previousPeriod && <> · compared with {formatPeriod(data.previousPeriod)}</>}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {KPI_DEFINITIONS.map((definition) => (
+            <KpiCard
+              key={definition.id}
+              definition={definition}
+              current={current}
+              previous={data.kpis.previous}
+              comparisonLabel={comparisonLabel(data.period)}
+              minGroupSize={meta.minGroupSize}
+            />
+          ))}
+        </div>
+      </section>
+      <Suspense fallback={<ChartsSkeleton />}>
+        <Charts meta={meta} query={query} data={data} onChange={onReset} />
+      </Suspense>
+    </div>
   );
 }

@@ -51,3 +51,9 @@ export function formatMonthEnd(month: MonthKey): string {
   const lastDay = Date.UTC(Math.floor(ordinal / 12), ordinal % 12, 1) - 86_400_000;
   return DAY_MONTH_YEAR.format(lastDay);
 }
+
+/** `2026-03` → `Mar ’26`, for axis ticks. */
+export function formatMonthShort(month: MonthKey): string {
+  const [name, year] = formatMonth(month).split(' ');
+  return `${name ?? ''} \u2019${(year ?? '').slice(2)}`;
+}
