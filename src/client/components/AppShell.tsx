@@ -21,7 +21,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </g>
           </svg>
           <p className="font-semibold">Workforce Insights</p>
-          <p className="text-brand-100 ml-auto text-sm">Kestrel Works · fictional company</p>
+          <p className="text-brand-100 ml-auto hidden text-sm sm:block">
+            Kestrel Works · fictional company
+          </p>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
