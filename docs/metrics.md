@@ -83,11 +83,23 @@ period are pooled. A period without a survey wave, or without responses, has no 
 
 ## Small groups
 
-People analytics must not reveal individuals. When a filtered population is smaller than
-**5 people** (by average headcount), rates and the eNPS for that population are withheld and
-shown as "fewer than 5". The same rule applies to every row of a breakdown table and every
-bar of a chart. Counts of people are still shown, since the filters themselves reveal no more
-than an organisation chart would.
+People analytics must not reveal individuals. A value that describes fewer than **5 people**
+is withheld and shown as "fewer than 5" instead:
+
+| Value                                   | Withheld when                                    |
+| --------------------------------------- | ------------------------------------------------ |
+| Attrition rates, absence rate           | average headcount < 5                            |
+| Median time to fill                     | fewer than 5 hires through a requisition         |
+| eNPS                                    | average headcount < 5, or fewer than 5 responses |
+| Absence heatmap cell (one group, month) | headcount at the end of that month < 5           |
+
+The rule applies to the headline KPIs, every row of a breakdown table and every cell of a
+chart. A value with nothing to compute it from (no hires, no survey in the period) is shown as
+"no data" rather than "fewer than 5" when the group is empty. Counts of people (headcount,
+hires, exits) are always shown: the filters themselves reveal no more than an organisation
+chart would. The rule is implemented in
+[`src/server/metrics/privacy.ts`](../src/server/metrics/privacy.ts) and applied on the server,
+so withheld values never reach the browser.
 
 ## Limitations
 
