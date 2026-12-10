@@ -21,7 +21,7 @@ export function toCsv(rows: readonly (readonly CsvCell[])[]): string {
 /** Saves `content` as a file through a temporary link. */
 export function downloadText(filename: string, content: string, type = 'text/csv') {
   // The byte order mark makes Excel read the file as UTF-8 (for "·" and "–").
-  const blob = new Blob(['﻿', content], { type: `${type};charset=utf-8` });
+  const blob = new Blob(['\uFEFF', content], { type: `${type};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

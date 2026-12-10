@@ -42,11 +42,10 @@ export function MultiSelect<T extends string>({
 
   return (
     <Popover.Root>
-      <Popover.Trigger
-        className="data-[state=open]:border-brand-600 flex min-h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm shadow-xs hover:border-slate-400 sm:w-auto"
-        aria-label={`${label}: ${summary}`}
-      >
-        <span className="flex flex-col">
+      <Popover.Trigger className="data-[state=open]:border-brand-600 flex min-h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm shadow-xs hover:border-slate-400 sm:w-auto">
+        {/* The name, "Department: All departments", says exactly what the two lines show. */}
+        <span className="sr-only">{`${label}: ${summary}`}</span>
+        <span aria-hidden="true" className="flex flex-col">
           <span className="text-xs font-medium text-slate-600">{label}</span>
           <span className={selected.length ? 'font-semibold text-slate-900' : 'text-slate-900'}>
             {summary}

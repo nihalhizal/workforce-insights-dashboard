@@ -13,19 +13,21 @@ interface FilterSheetProps {
 export function FilterSheet({ activeCount, onClear, children }: FilterSheetProps) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger
-        // Starts with the visible text, so voice control users can say what they see.
-        aria-label={activeCount ? `Period and filters, ${activeCount} active` : undefined}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 shadow-xs"
-      >
-        <span className="flex items-center gap-2">
+      <Dialog.Trigger className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 shadow-xs">
+        <span className="sr-only">
+          {activeCount ? `Period and filters, ${activeCount} active` : 'Period and filters'}
+        </span>
+        <span aria-hidden="true" className="flex items-center gap-2">
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 text-slate-600">
             <path d="M3 5h14M6 10h8M8.5 15h3" stroke="currentColor" strokeWidth="1.75" />
           </svg>
           Period and filters
         </span>
         {activeCount > 0 && (
-          <span className="bg-brand-700 min-w-6 rounded-full px-2 py-0.5 text-center text-xs text-white">
+          <span
+            aria-hidden="true"
+            className="bg-brand-700 min-w-6 rounded-full px-2 py-0.5 text-center text-xs text-white"
+          >
             {activeCount}
           </span>
         )}

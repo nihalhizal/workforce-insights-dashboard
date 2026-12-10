@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-10T09:51:21.253Z",
+  "shipped": [
+    {
+      "name": "charts",
+      "minified": 437169,
+      "gzip": 122183,
+      "initial": false
+    },
+    {
+      "name": "react",
+      "minified": 218221,
+      "gzip": 67272,
+      "initial": true
+    },
+    {
+      "name": "vendor",
+      "minified": 123346,
+      "gzip": 38988,
+      "initial": true
+    },
+    {
+      "name": "application code",
+      "minified": 31248,
+      "gzip": 10486,
+      "initial": true
+    },
+    {
+      "name": "Charts",
+      "minified": 22107,
+      "gzip": 6801,
+      "initial": false
+    },
+    {
+      "name": "styles (CSS)",
+      "minified": 23627,
+      "gzip": 5578,
+      "initial": true
+    },
+    {
+      "name": "rolldown-runtime",
+      "minified": 779,
+      "gzip": 448,
+      "initial": true
+    }
+  ],
+  "byPackage": [
+    {
+      "name": "recharts",
+      "minified": 300199,
+      "gzip": 75702,
+      "initial": false
+    },
+    {
+      "name": "react-dom",
+      "minified": 206230,
+      "gzip": 63876,
+      "initial": true
+    },
+    {
+      "name": "@radix-ui/react-dialog",
+      "minified": 39705,
+      "gzip": 13506,
+      "initial": true
+    },
+    {
+      "name": "application code",
+      "minified": 32167,
+      "gzip": 10855,
+      "initial": true
+    },
+    {
+      "name": "@reduxjs/toolkit",
+      "minified": 27527,
+      "gzip": 10323,
+      "initial": false
+    },
+    {
+      "name": "@tanstack/query-core",
+      "minified": 31169,
+      "gzip": 9039,
+      "initial": true
+    },
+    {
+      "name": "d3-scale",
+      "minified": 28103,
+      "gzip": 8690,
+      "initial": false
+    },
+    {
+      "name": "Charts",
+      "minified": 22169,
+      "gzip": 6838,
+      "initial": false
+    },
+    {
+      "name": "zod",
+      "minified": 17231,
+      "gzip": 5720,
+      "initial": true
+    },
+    {
+      "name": "es-toolkit",
+      "minified": 17006,
+      "gzip": 5698,
+      "initial": false
+    },
+    {
+      "name": "styles (CSS)",
+      "minified": 23627,
+      "gzip": 5578,
+      "initial": true
+    },
+    {
+      "name": "decimal.js-light",
+      "minified": 12970,
+      "gzip": 5552,
+      "initial": false
+    },
+    {
+      "name": "@floating-ui/react-dom",
+      "minified": 14942,
+      "gzip": 5296,
+      "initial": true
+    },
+    {
+      "name": "d3-shape",
+      "minified": 21395,
+      "gzip": 4579,
+      "initial": false
+    },
+    {
+      "name": "d3-color",
+      "minified": 9899,
+      "gzip": 3958,
+      "initial": false
+    },
+    {
+      "name": "@floating-ui/dom",
+      "minified": 9330,
+      "gzip": 3917,
+      "initial": true
+    },
+    {
+      "name": "@radix-ui/react-popover",
+      "minified": 9870,
+      "gzip": 3884,
+      "initial": true
+    },
+    {
+      "name": "@floating-ui/core",
+      "minified": 9192,
+      "gzip": 3647,
+      "initial": true
+    },
+    {
+      "name": "d3-format",
+      "minified": 4866,
+      "gzip": 2174,
+      "initial": false
+    },
+    {
+      "name": "d3-array",
+      "minified": 4204,
+      "gzip": 1730,
+      "initial": false
+    },
+    {
+      "name": "d3-interpolate",
+      "minified": 3563,
+      "gzip": 1612,
+      "initial": false
+    },
+    {
+      "name": "react-redux",
+      "minified": 2415,
+      "gzip": 1172,
+      "initial": false
+    },
+    {
+      "name": "@tanstack/react-query",
+      "minified": 2121,
+      "gzip": 1085,
+      "initial": true
+    },
+    {
+      "name": "eventemitter3",
+      "minified": 2826,
+      "gzip": 1077,
+      "initial": false
+    },
+    {
+      "name": "d3-path",
+      "minified": 2410,
+      "gzip": 1007,
+      "initial": false
+    },
+    {
+      "name": "@radix-ui/react-context",
+      "minified": 2184,
+      "gzip": 991,
+      "initial": true
+    },
+    {
+      "name": "react-is",
+      "minified": 943,
+      "gzip": 478,
+      "initial": false
+    },
+    {
+      "name": "rolldown-runtime",
+      "minified": 779,
+      "gzip": 448,
+      "initial": true
+    },
+    {
+      "name": "@radix-ui/react-compose-refs",
+      "minified": 591,
+      "gzip": 390,
+      "initial": true
+    }
+  ]
+}

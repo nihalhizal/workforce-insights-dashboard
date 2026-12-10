@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import type { InsightsResponse } from '@shared/api.ts';
+import { ScrollRegion } from '../components/ScrollRegion.tsx';
 import { downloadText } from '../lib/csv.ts';
 import {
   BREAKDOWN_COLUMNS,
@@ -117,7 +118,7 @@ export function BreakdownTable({ data, groupLabel, groupNoun, companyName }: Bre
           Download CSV
         </button>
       </div>
-      <div className="overflow-x-auto">
+      <ScrollRegion label={`All indicators by ${groupLabel.toLowerCase()}, table`}>
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">
             All indicators by {groupLabel.toLowerCase()}, sorted by{' '}
@@ -173,7 +174,7 @@ export function BreakdownTable({ data, groupLabel, groupNoun, companyName }: Bre
             </tr>
           </tfoot>
         </table>
-      </div>
+      </ScrollRegion>
     </section>
   );
 }

@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-10T09:50:56.870Z",
+  "machine": {
+    "cpu": "Apple M2",
+    "cores": 8,
+    "memoryGb": 8,
+    "os": "darwin 25.6.0 (arm64)",
+    "node": "v24.14.0"
+  },
+  "iterations": 50,
+  "dataset": {
+    "employees": 7802,
+    "coldMs": 175.02312500000002,
+    "generation": {
+      "median": 149.233291,
+      "p95": 248.64554199999998
+    }
+  },
+  "queries": [
+    {
+      "name": "Default: last 12 months, by department",
+      "search": "",
+      "engine": {
+        "median": 7.381459000000177,
+        "p95": 7.883707999999842
+      },
+      "http": {
+        "median": 7.219666999999845,
+        "p95": 7.612958000000162
+      },
+      "size": {
+        "json": 10354,
+        "gzip": 2873
+      }
+    },
+    {
+      "name": "All 36 months, by department",
+      "search": "from=2023-12&to=2026-11",
+      "engine": {
+        "median": 14.498209000000315,
+        "p95": 16.73858300000029
+      },
+      "http": {
+        "median": 14.214334000000235,
+        "p95": 28.645958000000064
+      },
+      "size": {
+        "json": 18160,
+        "gzip": 5144
+      }
+    },
+    {
+      "name": "Last 3 months, by level",
+      "search": "from=2026-09&to=2026-11&breakdown=level",
+      "engine": {
+        "median": 2.90691599999991,
+        "p95": 3.313042000000678
+      },
+      "http": {
+        "median": 2.9717499999997017,
+        "p95": 3.279708999999457
+      },
+      "size": {
+        "json": 4718,
+        "gzip": 1374
+      }
+    },
+    {
+      "name": "Two departments, by location",
+      "search": "department=engineering,sales&breakdown=location",
+      "engine": {
+        "median": 4.1892500000003565,
+        "p95": 4.353124999999636
+      },
+      "http": {
+        "median": 4.285917000000154,
+        "p95": 4.495584000000235
+      },
+      "size": {
+        "json": 6687,
+        "gzip": 1909
+      }
+    },
+    {
+      "name": "Four filters, by employment type",
+      "search": "department=sales&location=berlin,lisbon&level=l2,l3&breakdown=employmentType",
+      "engine": {
+        "median": 1.2784170000004451,
+        "p95": 2.8215000000000146
+      },
+      "http": {
+        "median": 1.205124999999498,
+        "p95": 1.383665999999721
+      },
+      "size": {
+        "json": 4837,
+        "gzip": 1364
+      }
+    }
+  ]
+}

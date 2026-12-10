@@ -66,11 +66,22 @@ export function AttritionByGroup({
             const value = rate(row);
             const body = (
               <>
-                <span className="w-28 shrink-0 truncate text-left text-sm text-slate-700 sm:w-36">
+                {/* One name for screen readers: the visible text, then what selecting does. */}
+                <span className="sr-only">
+                  {`${row.label}: ${value === null ? 'withheld' : formatPercent(value)}`}
+                  {onSelect && `. Focus on ${row.label}`}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="w-28 shrink-0 truncate text-left text-sm text-slate-700 sm:w-36"
+                >
                   {row.label}
                 </span>
                 {value === null ? (
-                  <span className="flex h-6 flex-1 items-center text-sm text-slate-500 italic">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-6 flex-1 items-center text-sm text-slate-500 italic"
+                  >
                     Withheld (fewer than {minGroupSize})
                   </span>
                 ) : (
@@ -92,7 +103,10 @@ export function AttritionByGroup({
                         />
                       )}
                     </span>
-                    <span className="w-12 shrink-0 text-right text-sm font-medium text-slate-900 tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      className="w-12 shrink-0 text-right text-sm font-medium text-slate-900 tabular-nums"
+                    >
                       {formatPercent(value)}
                     </span>
                   </>
@@ -105,7 +119,6 @@ export function AttritionByGroup({
                   <button
                     type="button"
                     className="flex w-full items-center gap-2 rounded px-1 py-0.5 hover:bg-slate-50"
-                    aria-label={`${row.label}: ${value === null ? 'withheld' : formatPercent(value)}. Focus on ${row.label}`}
                     onClick={() => {
                       onSelect(row);
                     }}

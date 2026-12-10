@@ -6,6 +6,7 @@
 import type { InsightsResponse } from '@shared/api.ts';
 import { formatMonth } from '@shared/months.ts';
 import { ChartCard } from '../components/ChartCard.tsx';
+import { ScrollRegion } from '../components/ScrollRegion.tsx';
 import { formatMonthShort, formatPercent } from '../lib/format.ts';
 import { SEQUENTIAL, SEQUENTIAL_DARK_FROM, sequentialStep } from './palette.ts';
 
@@ -35,7 +36,7 @@ export function AbsenceHeatmap({ heatmap, groupLabel, minGroupSize }: AbsenceHea
   }
 
   const table = (
-    <div className="overflow-x-auto">
+    <ScrollRegion label={`Absence rate by ${groupLabel.toLowerCase()} and month, table`}>
       <table className="border-separate border-spacing-0.5 text-xs">
         <caption className="sr-only">Absence rate by {groupLabel.toLowerCase()} and month</caption>
         <thead>
@@ -103,7 +104,7 @@ export function AbsenceHeatmap({ heatmap, groupLabel, minGroupSize }: AbsenceHea
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 
   return (
