@@ -61,7 +61,7 @@ export function MultiSelect<T extends string>({
           align="start"
           sideOffset={6}
           collisionPadding={12}
-          className="z-40 w-(--radix-popover-trigger-width) min-w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-lg"
+          className="z-60 w-(--radix-popover-trigger-width) min-w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-lg"
         >
           <fieldset aria-labelledby={legendId}>
             <legend id={legendId} className="sr-only">

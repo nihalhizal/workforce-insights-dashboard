@@ -14,6 +14,12 @@ export default defineConfig(({ mode }) => {
       alias: [
         { find: '@client', replacement: fromRoot('./src/client') },
         { find: '@shared', replacement: fromRoot('./src/shared') },
+        // Radix's scroll lock injects a <style> element, which the strict CSP
+        // blocks. This replacement applies the same CSS through the CSSOM.
+        {
+          find: /^react-style-singleton$/,
+          replacement: fromRoot('./src/client/lib/styleSingleton.ts'),
+        },
       ],
     },
     build: {

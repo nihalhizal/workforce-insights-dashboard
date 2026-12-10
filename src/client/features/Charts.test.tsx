@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatMonth } from '@shared/months.ts';
 import { EMPTY_QUERY, type InsightQuery } from '@shared/query.ts';
 import { getDataset } from '../../server/data/generate.ts';
@@ -18,6 +18,7 @@ const chart = (name: string) => screen.findByRole('region', { name });
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
+  vi.restoreAllMocks();
 });
 
 describe('Charts', () => {
@@ -127,5 +128,103 @@ describe('Charts', () => {
     const heatmap = await chart('Absence rate by department and month');
     expect(within(heatmap).getAllByText('withheld').length).toBeGreaterThan(0);
     expect(within(heatmap).getByText('Withheld (fewer than 5 people)')).toBeVisible();
+  });
+
+  it('sorts the breakdown table by any column, withheld values last', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const table = await screen.findByRole('table', { name: /All indicators by department/ });
+    const groups = () =>
+      within(table)
+        .getAllByRole('rowheader')
+        .map((cell) => cell.textContent);
+    const rows = insights().breakdown.rows;
+    const byHeadcount = rows
+      .toSorted((a, b) => b.kpis.closingHeadcount - a.kpis.closingHeadcount)
+      .map((r) => r.label);
+    expect(groups()).toEqual([...byHeadcount, 'All selected departments']);
+    expect(within(table).getByRole('columnheader', { name: /Headcount/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+
+    const attritionHeader = within(table).getByRole('columnheader', { name: /Attrition/ });
+    await user.click(within(attritionHeader).getByRole('button'));
+    expect(attritionHeader).toHaveAttribute('aria-sort', 'descending');
+    const highest = rows.toSorted(
+      (a, b) => (b.kpis.attritionRate.value ?? -1) - (a.kpis.attritionRate.value ?? -1),
+    )[0];
+    expect(groups()[0]).toBe(highest?.label);
+
+    await user.click(within(attritionHeader).getByRole('button'));
+    expect(attritionHeader).toHaveAttribute('aria-sort', 'ascending');
+    expect(groups().at(-2)).toBe(highest?.label);
+  });
+
+  it('downloads the breakdown as CSV', async () => {
+    const user = userEvent.setup();
+    let saved: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      saved = blob as Blob;
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      expect(this.download).toBe('kestrel-works-by-level-2025-12-to-2026-11.csv');
+    });
+
+    renderApp('/?breakdown=level');
+    await screen.findByRole('table', { name: /All indicators by level/ });
+    await user.click(screen.getByRole('button', { name: 'Download CSV' }));
+
+    expect(click).toHaveBeenCalledOnce();
+    const text = (await saved?.text()) ?? '';
+    const lines = text
+      .replace(/^\uFEFF/, '')
+      .trimEnd()
+      .split('\r\n');
+    expect(lines[0]).toMatch(/^Level,Headcount at period end,/);
+    expect(lines).toHaveLength(insights({ breakdown: 'level' }).breakdown.rows.length + 2);
+    expect(lines.at(-1)).toMatch(/^All selected levels,/);
+  });
+});
+
+describe('Filters on a phone', () => {
+  it('open in a sheet, apply right away and return focus when closed', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await chart('Attrition rate by department');
+    const open = screen.getByRole('button', { name: 'Period and filters' });
+    await user.click(open);
+
+    const sheet = screen.getByRole('dialog', { name: 'Filters' });
+    await user.click(within(sheet).getByRole('button', { name: 'Department: All departments' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Sales' }));
+    await waitFor(() => {
+      expect(window.location.search).toBe('?department=sales');
+    });
+    await user.keyboard('{Escape}');
+    // Escape closes the list first; the sheet stays open.
+    expect(within(sheet).getByRole('button', { name: 'Department: Sales' })).toBeVisible();
+
+    await user.click(within(sheet).getByRole('button', { name: 'Show results' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const reopen = screen.getByRole('button', { name: 'Period and filters, 1 active' });
+    expect(reopen).toHaveFocus();
+  });
+
+  it('clears the attribute filters from the sheet', async () => {
+    const user = userEvent.setup();
+    renderApp('/?department=sales&level=l2&from=2026-01&to=2026-06');
+    await chart('Attrition rate by department');
+    await user.click(screen.getByRole('button', { name: 'Period and filters, 2 active' }));
+    const sheet = screen.getByRole('dialog', { name: 'Filters' });
+    await user.click(within(sheet).getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => {
+      expect(window.location.search).toBe('?from=2026-01&to=2026-06');
+    });
+    expect(within(sheet).getByRole('button', { name: 'Clear filters' })).toBeDisabled();
   });
 });

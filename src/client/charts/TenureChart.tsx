@@ -6,6 +6,11 @@ import { formatInteger, formatMonthEnd, formatPercent } from '../lib/format.ts';
 import { ChartTooltip } from './ChartTooltip.tsx';
 import { CHROME, niceTicks, SERIES } from './palette.ts';
 
+/** Axis ticks fit a phone: "1–2 years" → "1–2", "Under 1 year" → "<1". */
+function shortLabel(label: string): string {
+  return label.replace(/^Under (\d+) years?$/, '<$1').replace(/ years?$/, '');
+}
+
 interface TenureChartProps {
   tenure: InsightsResponse['tenure'];
   /** Last month of the period: tenure is measured on its last day. */
@@ -15,7 +20,7 @@ interface TenureChartProps {
 
 export function TenureChart({ tenure, asOf, minGroupSize }: TenureChartProps) {
   const title = 'Tenure';
-  const subtitle = `People employed on ${formatMonthEnd(asOf)}, by time since hire`;
+  const subtitle = `People employed on ${formatMonthEnd(asOf)}, by years since hire`;
 
   if (tenure.buckets === null) {
     return (
@@ -60,6 +65,7 @@ export function TenureChart({ tenure, asOf, minGroupSize }: TenureChartProps) {
           <CartesianGrid vertical={false} stroke={CHROME.grid} />
           <XAxis
             dataKey="label"
+            tickFormatter={shortLabel}
             tickLine={false}
             axisLine={{ stroke: CHROME.axis }}
             tick={{ fill: CHROME.tick, fontSize: 12 }}

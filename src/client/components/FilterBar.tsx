@@ -1,6 +1,7 @@
 import type { MetaResponse } from '@shared/api.ts';
 import type { Period } from '@shared/months.ts';
 import { EMPTY_QUERY, type InsightQuery } from '@shared/query.ts';
+import { FilterSheet } from './FilterSheet.tsx';
 import { MultiSelect, type Option } from './MultiSelect.tsx';
 import { PeriodPicker } from './PeriodPicker.tsx';
 
@@ -38,26 +39,41 @@ export function FilterBar({ meta, query, period, onChange }: FilterBarProps) {
     })),
   );
 
+  const clear = () => {
+    onChange({ ...EMPTY_QUERY, from: query.from, to: query.to, breakdown: query.breakdown });
+  };
+
+  const controls = (
+    <>
+      <PeriodPicker dataRange={meta.dataRange} value={period} onChange={setPeriod} />
+      <div className="hidden h-10 w-px bg-slate-200 lg:block" aria-hidden="true" />
+      {FILTERS.map(({ key, label, plural }) => (
+        <MultiSelect
+          key={key}
+          label={label}
+          plural={plural}
+          options={options[key]}
+          selected={query[key]}
+          onChange={(next) => {
+            onChange({ ...query, [key]: next });
+          }}
+        />
+      ))}
+    </>
+  );
+
   return (
     <section
       aria-label="Filters"
       className="rounded-lg border border-slate-200 bg-white p-3 sm:p-4"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <PeriodPicker dataRange={meta.dataRange} value={period} onChange={setPeriod} />
-        <div className="hidden h-10 w-px bg-slate-200 lg:block" aria-hidden="true" />
-        {FILTERS.map(({ key, label, plural }) => (
-          <MultiSelect
-            key={key}
-            label={label}
-            plural={plural}
-            options={options[key]}
-            selected={query[key]}
-            onChange={(next) => {
-              onChange({ ...query, [key]: next });
-            }}
-          />
-        ))}
+      {/* Wide screens: the controls in one row. */}
+      <div className="hidden gap-3 sm:flex sm:flex-wrap sm:items-end">{controls}</div>
+      {/* Phones: one button opens the same controls in a sheet, keeping the figures in view. */}
+      <div className="sm:hidden">
+        <FilterSheet activeCount={chips.length} onClear={clear}>
+          {controls}
+        </FilterSheet>
       </div>
       {chips.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
@@ -87,14 +103,7 @@ export function FilterBar({ meta, query, period, onChange }: FilterBarProps) {
           <button
             type="button"
             className="text-brand-700 hover:bg-brand-50 ml-auto rounded px-2 py-1 text-sm font-medium"
-            onClick={() => {
-              onChange({
-                ...EMPTY_QUERY,
-                from: query.from,
-                to: query.to,
-                breakdown: query.breakdown,
-              });
-            }}
+            onClick={clear}
           >
             Clear filters
           </button>

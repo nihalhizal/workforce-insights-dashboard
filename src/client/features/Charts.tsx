@@ -5,6 +5,7 @@ import { AbsenceHeatmap } from '../charts/AbsenceHeatmap.tsx';
 import { AttritionByGroup } from '../charts/AttritionByGroup.tsx';
 import { TenureChart } from '../charts/TenureChart.tsx';
 import { HeadcountTrendChart, HiresExitsChart } from '../charts/TrendCharts.tsx';
+import { BreakdownTable } from './BreakdownTable.tsx';
 import { DIMENSION_LABELS, drillDown } from './drillDown.ts';
 
 interface ChartsProps {
@@ -82,6 +83,14 @@ export function Charts({ meta, query, data, onChange }: ChartsProps) {
             groupLabel={label}
             minGroupSize={meta.minGroupSize}
           />
+          <div className="lg:col-span-2">
+            <BreakdownTable
+              data={data}
+              groupLabel={label}
+              groupNoun={plural}
+              companyName={meta.company}
+            />
+          </div>
         </div>
       </section>
     </>
