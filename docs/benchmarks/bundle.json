@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-10T09:51:21.253Z",
+  "date": "2026-12-19T19:23:41.567Z",
   "shipped": [
     {
       "name": "charts",
@@ -21,14 +21,14 @@
     },
     {
       "name": "application code",
-      "minified": 31248,
-      "gzip": 10486,
+      "minified": 32462,
+      "gzip": 10920,
       "initial": true
     },
     {
       "name": "Charts",
-      "minified": 22107,
-      "gzip": 6801,
+      "minified": 21972,
+      "gzip": 6759,
       "initial": false
     },
     {
@@ -65,8 +65,8 @@
     },
     {
       "name": "application code",
-      "minified": 32167,
-      "gzip": 10855,
+      "minified": 33381,
+      "gzip": 11288,
       "initial": true
     },
     {
@@ -89,8 +89,8 @@
     },
     {
       "name": "Charts",
-      "minified": 22169,
-      "gzip": 6838,
+      "minified": 22039,
+      "gzip": 6802,
       "initial": false
     },
     {

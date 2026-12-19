@@ -1,5 +1,7 @@
 # Workforce Insights Dashboard
 
+**Live demo:** <https://workforce-insights-dashboard-beryl.vercel.app>
+
 People analytics for HR leaders: headcount, attrition, time to fill, absence and engagement,
 filtered by period, department, location, level and employment type. It's built so that numbers
 about small groups never identify a person, and so that every chart can also be read without
@@ -187,7 +189,7 @@ Measured on an Apple M2 with Node 24; full method and raw results are in
 | `/api/insights`, default view (median of 50, in-process)  | 7.2 ms                    |
 | `/api/insights`, all 36 months (median of 50, in-process) | 14.2 ms                   |
 | Default response size                                     | 10.1 KB JSON, 2.8 KB gzip |
-| JavaScript on first load / with the chart section         | 114 KB / +126 KB gzip     |
+| JavaScript on first load / with the chart section         | 115 KB / +126 KB gzip     |
 
 ## Deploying to Vercel
 
@@ -237,6 +239,11 @@ docs/              metric dictionary, benchmarks, screenshots
 - **No authentication.** Every visitor sees every view. A real deployment would put the API
   behind sign-in and limit filters by role.
 - **English only**, with `en-US` number formatting.
+
+## How this was built
+
+Built with AI-assisted development (Claude Code). I defined the scope and architecture,
+reviewed every change, and can walk through each design decision.
 
 ## License
 

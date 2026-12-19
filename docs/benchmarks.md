@@ -1,6 +1,6 @@
 # Benchmarks
 
-Measured on 10 December 2026 on one machine: Apple M2 (8 cores, 8 GB), macOS (Darwin 25.6.0,
+Measured on 10 December 2026 (server) and 19 December 2026 (client bundle) on one machine: Apple M2 (8 cores, 8 GB), macOS (Darwin 25.6.0,
 arm64), Node 24.14.0. These are single-machine numbers, not a guarantee for other hardware or a
 deployed function. The raw results are in [`benchmarks/`](benchmarks/). Run them yourself:
 
@@ -43,9 +43,9 @@ Production build, gzip level 9.
 
 | Part                                              | Minified |     Gzip |
 | ------------------------------------------------- | -------: | -------: |
-| JavaScript on first load (KPIs, filters)          | 364.8 KB | 114.4 KB |
-| JavaScript loaded with the chart section (lazily) | 448.5 KB | 126.0 KB |
-| All JavaScript                                    | 813.3 KB | 240.4 KB |
+| JavaScript on first load (KPIs, filters)          | 366.0 KB | 114.9 KB |
+| JavaScript loaded with the chart section (lazily) | 448.4 KB | 125.9 KB |
+| All JavaScript                                    | 814.4 KB | 240.8 KB |
 | CSS                                               |        — |   5.4 KB |
 
 The chart library is the largest dependency: Recharts and its d3 and Redux dependencies are
