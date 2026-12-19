@@ -1,41 +1,33 @@
 /**
  * Every KPI for every group of the current breakdown, in one sortable table with a CSV
  * export. Withheld values sort last in both directions, so they never pose as extremes.
+ * The sort order comes from the URL, so a shared link opens in the same order.
  */
-import { useState } from 'react';
 import type { InsightsResponse } from '@shared/api.ts';
 import { ScrollRegion } from '../components/ScrollRegion.tsx';
+import { toggleSort, type Sort, type SortKey } from '../filters/sort.ts';
 import { downloadText } from '../lib/csv.ts';
-import {
-  BREAKDOWN_COLUMNS,
-  breakdownCsv,
-  cellText,
-  DEFAULT_SORT,
-  sortRows,
-  type Sort,
-  type SortKey,
-} from './breakdown.ts';
+import { BREAKDOWN_COLUMNS, breakdownCsv, cellText, sortRows } from './breakdown.ts';
 
 interface BreakdownTableProps {
   data: InsightsResponse;
   groupLabel: string;
   groupNoun: string;
   companyName: string;
+  sort: Sort;
+  onSortChange: (next: Sort) => void;
 }
 
-export function BreakdownTable({ data, groupLabel, groupNoun, companyName }: BreakdownTableProps) {
-  const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
+export function BreakdownTable({
+  data,
+  groupLabel,
+  groupNoun,
+  companyName,
+  sort,
+  onSortChange,
+}: BreakdownTableProps) {
   const rows = sortRows(data.breakdown.rows, sort);
   const total = { label: `All selected ${groupNoun}`, kpis: data.kpis.current };
-
-  const toggle = (key: SortKey) => {
-    setSort((current) =>
-      current.key === key
-        ? { key, direction: current.direction === 'ascending' ? 'descending' : 'ascending' }
-        : // Text reads A→Z first; numbers biggest first.
-          { key, direction: key === 'label' ? 'ascending' : 'descending' },
-    );
-  };
 
   const exportCsv = () => {
     const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -59,7 +51,7 @@ export function BreakdownTable({ data, groupLabel, groupNoun, companyName }: Bre
         <button
           type="button"
           onClick={() => {
-            toggle(key);
+            onSortChange(toggleSort(sort, key));
           }}
           className={`inline-flex min-h-8 items-center gap-1 rounded px-1 hover:bg-slate-100 ${
             numeric ? 'flex-row-reverse' : ''

@@ -204,16 +204,23 @@ describe('Dashboard', () => {
   it('explains an unreadable link and cleans it up', async () => {
     const user = userEvent.setup();
     renderApp('/?department=legal&level=l2');
-    expect(await screen.findByText('Some filters in this link could not be read')).toBeVisible();
+    expect(await screen.findByText('Parts of this link could not be read')).toBeVisible();
     expect(screen.getByText(/Unknown department/)).toBeVisible();
     // The default view still loads underneath.
     expect(await findCard('Headcount')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Clean up the link' }));
     expect(window.location.search).toBe('');
-    expect(
-      screen.queryByText('Some filters in this link could not be read'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Parts of this link could not be read')).not.toBeInTheDocument();
+  });
+
+  it('explains an unreadable sort order together with other problems', async () => {
+    const user = userEvent.setup();
+    renderApp('/?department=legal&sort=salary.asc');
+    expect(await screen.findByText(/Unknown department/)).toBeVisible();
+    expect(screen.getByText(/Expected a column and "asc" or "desc"/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clean up the link' }));
+    expect(window.location.search).toBe('');
   });
 
   it('recovers from a period outside the data', async () => {

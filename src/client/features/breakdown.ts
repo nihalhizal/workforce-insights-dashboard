@@ -1,17 +1,8 @@
-/** The breakdown table's columns, sort order and CSV export. */
+/** The breakdown table's columns, row order and CSV export. */
 import type { BreakdownRow, KpiSummary, Metric } from '@shared/api.ts';
+import type { ColumnId, Sort } from '../filters/sort.ts';
 import { toCsv, type CsvCell } from '../lib/csv.ts';
 import { formatDays, formatInteger, formatPercent, formatSigned } from '../lib/format.ts';
-
-export type ColumnId =
-  | 'headcount'
-  | 'net-change'
-  | 'hires'
-  | 'exits'
-  | 'attrition'
-  | 'time-to-fill'
-  | 'absence'
-  | 'enps';
 
 export interface Column {
   id: ColumnId;
@@ -94,14 +85,6 @@ export const BREAKDOWN_COLUMNS: readonly Column[] = [
     csv: identity,
   },
 ];
-
-export type SortKey = 'label' | ColumnId;
-export interface Sort {
-  key: SortKey;
-  direction: 'ascending' | 'descending';
-}
-
-export const DEFAULT_SORT: Sort = { key: 'headcount', direction: 'descending' };
 
 export function sortRows(rows: readonly BreakdownRow[], sort: Sort): BreakdownRow[] {
   const sign = sort.direction === 'ascending' ? 1 : -1;

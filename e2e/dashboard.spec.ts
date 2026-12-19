@@ -105,6 +105,32 @@ test('sorts the breakdown and downloads it as CSV', async ({ page, isMobile }) =
   expect(lines.at(-1)).toMatch(/^All selected locations,/);
 });
 
+test('keeps the sort order in a shared link and through a drill-down', async ({ page }) => {
+  await openDashboard(page);
+  const header = (name: RegExp) =>
+    page.getByRole('table', { name: /All indicators by/ }).getByRole('columnheader', { name });
+
+  await header(/Attrition/)
+    .getByRole('button')
+    .click();
+  await header(/Attrition/)
+    .getByRole('button')
+    .click();
+  await expect(page).toHaveURL(/\?sort=attrition\.asc$/);
+  await page.reload();
+  await expect(header(/Attrition/)).toHaveAttribute('aria-sort', 'ascending');
+
+  const attrition = page.getByRole('region', { name: 'Attrition rate by department', exact: true });
+  await attrition.getByRole('button', { name: /Focus on Sales$/ }).click();
+  await expect(page).toHaveURL(/\?department=sales&breakdown=location&sort=attrition\.asc$/);
+  await expect(header(/Attrition/)).toHaveAttribute('aria-sort', 'ascending');
+
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\?sort=attrition\.desc$/);
+  await expect(header(/Attrition/)).toHaveAttribute('aria-sort', 'descending');
+});
+
 test('on a phone, filters open in a sheet', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Phone layout');
   await openDashboard(page);
@@ -125,8 +151,8 @@ test('on a phone, filters open in a sheet', async ({ page, isMobile }) => {
 
 test('explains an unreadable link and cleans it up', async ({ page }) => {
   await page.goto('/?department=nowhere&from=2020-01');
-  await expect(page.getByText('Some filters in this link could not be read')).toBeVisible();
+  await expect(page.getByText('Parts of this link could not be read')).toBeVisible();
   await page.getByRole('button', { name: 'Clean up the link' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText('Some filters in this link could not be read')).toBeHidden();
+  await expect(page.getByText('Parts of this link could not be read')).toBeHidden();
 });

@@ -29,8 +29,8 @@ seeing it. Built with React, TypeScript, Recharts and Hono for the fictional com
   distribution, and an absence heatmap by group and month.
 - **Drill-down**: selecting a group in the attrition chart narrows the dashboard to it and
   compares by the next attribute (Sales → its locations). Back undoes it.
-- **Breakdown table** with every indicator per group and a totals row, sortable by any column,
-  and **CSV export**.
+- **Breakdown table** with every indicator per group and a totals row, sortable by any column
+  (the order is part of the shared link), and **CSV export**.
 - **Privacy by design**: rates about fewer than five people are withheld on the server
   ([details](#privacy)).
 - **Phone layout**: the filters move into a bottom sheet so the figures stay at the top, and
@@ -97,9 +97,10 @@ KPI cards · charts · table ◄── JSON aggregates ◄── buildInsights(d
 3. **One schema for the query, shared by client and server.** `src/shared/query.ts` parses
    the URL with zod on both sides. The client uses it to explain a bad link; the server uses it
    to reject one with a `400` that lists the bad parameters.
-4. **The URL is the state.** Filters, period and grouping are read with
+4. **The URL is the state.** Filters, period, grouping and the table's sort order are read with
    `useSyncExternalStore` and written with `pushState`. There's no filter store to keep in sync,
-   and every view can be bookmarked.
+   and every view can be bookmarked. The sort order stays out of the API query: the browser
+   reorders the rows it already has, so sorting sends no request.
 5. **Two charts instead of a dual axis.** Headcount (thousands) and monthly hires/exits (tens)
    get separate charts. A second y-axis would invite misleading comparisons.
 6. **Recharts for the SVG charts, plain HTML where interaction matters.** The attrition chart is
@@ -158,15 +159,15 @@ npm run check      # typecheck, lint, format check, unit and component tests, bu
 npm run test:e2e   # Playwright: builds, starts the production server, runs desktop and phone
 ```
 
-- **Unit and component tests** (Vitest, 151 tests): the metric definitions against a
+- **Unit and component tests** (Vitest, 163 tests): the metric definitions against a
   hand-built fixture; the generator's determinism and plausibility ranges; privacy rules; query
   parsing; the API's status codes and headers; CSV quoting and formula-injection defusing;
   and the dashboard rendered against the real API in-process, so tests compare what is on
   screen with what the server computes.
 - **End-to-end** (Playwright, Chromium desktop and Pixel 7): KPIs match the API, the skip link,
-  filters surviving reload and Back, drill-down, table views, sorting and CSV download, the
-  phone filter sheet and unreadable links. A shared fixture fails any test whose page logs an
-  error or violates the CSP.
+  filters surviving reload and Back, drill-down, table views, the sort order in a shared link,
+  CSV download, the phone filter sheet and unreadable links. A shared fixture fails any test
+  whose page logs an error or violates the CSP.
 - **Accessibility** (`e2e/accessibility.spec.ts`): axe on the default view, a two-year view, a
   withheld small group, the empty state, all table views, the open filter list and the open
   filter sheet; plus reflow at 320 CSS pixels.
@@ -235,8 +236,6 @@ docs/              metric dictionary, benchmarks, screenshots
   public holidays. See the [limitations of the metrics](docs/metrics.md#limitations).
 - **No authentication.** Every visitor sees every view. A real deployment would put the API
   behind sign-in and limit filters by role.
-- **The breakdown table's sort order is not in the URL**, so a shared link opens sorted by
-  headcount.
 - **English only**, with `en-US` number formatting.
 
 ## License

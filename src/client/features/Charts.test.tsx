@@ -161,6 +161,32 @@ describe('Charts', () => {
     expect(groups().at(-2)).toBe(highest?.label);
   });
 
+  it('keeps the sort order in the URL, without asking the API again', async () => {
+    const user = userEvent.setup();
+    const { fetchMock } = renderApp('/?sort=label.asc');
+    const header = async (group: string, name: RegExp) =>
+      within(
+        await screen.findByRole('table', { name: new RegExp(`All indicators by ${group}`) }),
+      ).getByRole('columnheader', { name });
+    expect(await header('department', /Department/)).toHaveAttribute('aria-sort', 'ascending');
+
+    const requests = fetchMock.mock.calls.length;
+    await user.click(within(await header('department', /Attrition/)).getByRole('button'));
+    expect(window.location.search).toBe('?sort=attrition.desc');
+    expect(await header('department', /Attrition/)).toHaveAttribute('aria-sort', 'descending');
+    expect(fetchMock.mock.calls).toHaveLength(requests);
+
+    // Changing the grouping keeps the order.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Group by' }), 'level');
+    expect(window.location.search).toBe('?breakdown=level&sort=attrition.desc');
+    expect(await header('level', /Attrition/)).toHaveAttribute('aria-sort', 'descending');
+
+    // The API is never sent the sort order.
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContainEqual(
+      expect.stringContaining('sort='),
+    );
+  });
+
   it('downloads the breakdown as CSV', async () => {
     const user = userEvent.setup();
     let saved: Blob | undefined;

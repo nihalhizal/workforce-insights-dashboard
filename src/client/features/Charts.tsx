@@ -5,6 +5,7 @@ import { AbsenceHeatmap } from '../charts/AbsenceHeatmap.tsx';
 import { AttritionByGroup } from '../charts/AttritionByGroup.tsx';
 import { TenureChart } from '../charts/TenureChart.tsx';
 import { HeadcountTrendChart, HiresExitsChart } from '../charts/TrendCharts.tsx';
+import type { Sort } from '../filters/sort.ts';
 import { BreakdownTable } from './BreakdownTable.tsx';
 import { DIMENSION_LABELS, drillDown } from './drillDown.ts';
 
@@ -13,9 +14,11 @@ interface ChartsProps {
   query: InsightQuery;
   data: InsightsResponse;
   onChange: (next: InsightQuery) => void;
+  sort: Sort;
+  onSortChange: (next: Sort) => void;
 }
 
-export function Charts({ meta, query, data, onChange }: ChartsProps) {
+export function Charts({ meta, query, data, onChange, sort, onSortChange }: ChartsProps) {
   const groupById = useId();
   const dimension = data.breakdown.dimension;
   const { label, plural } = DIMENSION_LABELS[dimension];
@@ -89,6 +92,8 @@ export function Charts({ meta, query, data, onChange }: ChartsProps) {
               groupLabel={label}
               groupNoun={plural}
               companyName={meta.company}
+              sort={sort}
+              onSortChange={onSortChange}
             />
           </div>
         </div>

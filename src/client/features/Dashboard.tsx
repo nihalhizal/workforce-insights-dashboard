@@ -7,6 +7,7 @@ import { useInsights, useMeta } from '../api/hooks.ts';
 import { FilterBar } from '../components/FilterBar.tsx';
 import { KpiCard, KpiCardSkeleton } from '../components/KpiCard.tsx';
 import { StatusPanel } from '../components/StatusPanel.tsx';
+import type { Sort } from '../filters/sort.ts';
 import { useDashboardQuery } from '../filters/useDashboardQuery.ts';
 import { formatMonthEnd, formatPeriod } from '../lib/format.ts';
 import { KPI_DEFINITIONS } from './kpis.ts';
@@ -44,7 +45,7 @@ function hasActiveFilters(query: InsightQuery): boolean {
 }
 
 export function Dashboard() {
-  const { query, urlIssues, setQuery, resetUrl } = useDashboardQuery();
+  const { query, sort, urlIssues, setQuery, setSort, resetUrl } = useDashboardQuery();
   const meta = useMeta();
   const insights = useInsights(query, meta.isSuccess);
 
@@ -84,7 +85,7 @@ export function Dashboard() {
       {urlIssues.length > 0 && (
         <StatusPanel
           tone="info"
-          title="Some filters in this link could not be read"
+          title="Parts of this link could not be read"
           action={{ label: 'Clean up the link', onClick: resetUrl }}
         >
           <ul className="list-disc pl-5">
@@ -109,6 +110,8 @@ export function Dashboard() {
         onReset={(next) => {
           setQuery(next);
         }}
+        sort={sort}
+        onSortChange={setSort}
       />
     </DashboardFrame>
   );
@@ -157,9 +160,21 @@ interface ResultsProps {
   isPlaceholder: boolean;
   onRetry: () => void;
   onReset: (query: InsightQuery) => void;
+  sort: Sort;
+  onSortChange: (next: Sort) => void;
 }
 
-function Results({ meta, query, data, error, isPlaceholder, onRetry, onReset }: ResultsProps) {
+function Results({
+  meta,
+  query,
+  data,
+  error,
+  isPlaceholder,
+  onRetry,
+  onReset,
+  sort,
+  onSortChange,
+}: ResultsProps) {
   if (error) {
     if (error instanceof ApiError && error.code === 'out_of_range') {
       return (
@@ -247,7 +262,14 @@ function Results({ meta, query, data, error, isPlaceholder, onRetry, onReset }: 
         </div>
       </section>
       <Suspense fallback={<ChartsSkeleton />}>
-        <Charts meta={meta} query={query} data={data} onChange={onReset} />
+        <Charts
+          meta={meta}
+          query={query}
+          data={data}
+          onChange={onReset}
+          sort={sort}
+          onSortChange={onSortChange}
+        />
       </Suspense>
     </div>
   );
